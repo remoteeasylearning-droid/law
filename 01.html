@@ -1,0 +1,697 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>АГЕНТИ ПОВАГИ — Детективна картка (Місія 01)</title>
+  
+  <!-- Підключення Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  
+  <!-- Підключення шрифтів Google Fonts: Inter, Montserrat та Courier Prime для детективних штампів -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Courier+Prime:wght@700&family=Inter:wght@400;500;600;700&family=Montserrat:wght@700;800;900&display=swap" rel="stylesheet">
+
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'sans-serif'],
+            display: ['Montserrat', 'sans-serif'],
+            mono: ['Courier Prime', 'monospace'],
+          },
+          colors: {
+            paper: '#f8f5ec',
+            paperDark: '#efe9d8',
+            ink: '#1e293b',
+            stampRed: '#b91c1c',
+            stampAmber: '#b45309',
+            folderTab: '#e5dec9',
+          }
+        }
+      }
+    }
+  </script>
+
+  <style>
+    /* Фоновий патерн робочого столу детектива */
+    body {
+      background-color: #262b34;
+      background-image: radial-gradient(#374151 1px, transparent 1px);
+      background-size: 20px 20px;
+    }
+
+    /* Текстура крафтового / архівного паперу */
+    .dossier-paper {
+      background-color: #f8f5ec;
+      background-image: 
+        linear-gradient(to right, rgba(180, 165, 130, 0.08) 1px, transparent 1px),
+        linear-gradient(to bottom, rgba(180, 165, 130, 0.08) 1px, transparent 1px);
+      background-size: 24px 24px;
+      box-shadow: 0 20px 45px rgba(0, 0, 0, 0.45), 0 0 0 1px rgba(214, 204, 180, 0.8);
+    }
+
+    /* Ефект чорнильного штампа */
+    .detective-stamp {
+      border: 3px solid currentColor;
+      border-radius: 0.5rem;
+      padding: 0.25rem 0.75rem;
+      font-family: 'Courier Prime', monospace;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      transform: rotate(-2deg);
+      box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.3);
+      user-select: none;
+    }
+
+    /* Плавна адаптація текстових полів */
+    textarea, input[type="text"], input[type="date"] {
+      transition: all 0.2s ease;
+    }
+
+    textarea:focus, input:focus {
+      outline: none;
+      box-shadow: 0 0 0 3px rgba(180, 83, 9, 0.25);
+    }
+
+    /* Стилі для друку або збереження у PDF */
+    @media print {
+      body {
+        background: #ffffff !important;
+        padding: 0 !important;
+      }
+      .dossier-paper {
+        box-shadow: none !important;
+        border: 1px solid #cbd5e1 !important;
+        background: #ffffff !important;
+        max-width: 100% !important;
+        margin: 0 !important;
+      }
+      .no-print {
+        display: none !important;
+      }
+      textarea, input {
+        border: 1px solid #94a3b8 !important;
+        background-color: #f8fafc !important;
+      }
+    }
+  </style>
+</head>
+<body class="min-h-screen py-6 px-3 sm:px-6 lg:px-8 text-ink antialiased selection:bg-amber-200 selection:text-ink">
+
+  <!-- Головний контейнер детективної теки -->
+  <div class="max-w-4xl mx-auto">
+    
+    <!-- Верхній язичок архівної папки (Folder Tab) -->
+    <div class="flex items-end justify-between px-2 sm:px-6">
+      <div class="bg-folderTab text-amber-950 font-mono font-bold text-xs sm:text-sm px-4 py-2 rounded-t-xl border-t border-x border-amber-900/20 flex items-center gap-2 shadow-sm">
+        <!-- SVG іконка лупи -->
+        <svg class="w-4 h-4 text-stampRed" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
+          <circle cx="11" cy="11" r="8"></circle>
+          <path d="m21 21-4.3-4.3"></path>
+        </svg>
+        <span>СПРАВА № 11.1–11.2 // СЕКРЕТНО</span>
+      </div>
+      
+      <!-- Індикатор автозбереження (ховається при друку та у збереженому файлі вчителя) -->
+      <div id="saveStatusBadge" class="no-print text-xs font-medium text-amber-200/90 bg-slate-800/80 px-3 py-1.5 rounded-t-lg border-t border-x border-slate-700 flex items-center gap-1.5">
+        <span class="w-2 h-2 rounded-full bg-emerald-400 animate-pulse"></span>
+        <span id="saveStatusText">Автозбереження увімкнено</span>
+      </div>
+    </div>
+
+    <!-- Основний аркуш картки -->
+    <main id="worksheetCard" class="dossier-paper rounded-2xl rounded-tl-none p-5 sm:p-8 lg:p-10 relative overflow-hidden border border-amber-900/20">
+      
+      <!-- Декоративний водяний знак відбитка пальця у кутку -->
+      <svg class="absolute -right-8 -top-8 w-48 h-48 text-amber-900/[0.05] pointer-events-none select-none" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.2">
+        <path d="M12 10a2 2 0 0 0-2 2c0 1.02-.1 2.51-.26 4"/>
+        <path d="M14 13.12c0 2.38 0 6.38-1 8.88"/>
+        <path d="M17.29 21.02c.12-.6.43-2.3.5-3.02"/>
+        <path d="M2 12a10 10 0 0 1 18-6"/>
+        <path d="M2 16h.01"/>
+        <path d="M21.8 16c.2-2 .131-5.354 0-6"/>
+        <path d="M5 19.5C5.5 18 6 15 6 12a6 6 0 0 1 .34-2"/>
+        <path d="M8.65 22c.21-.66.45-1.32.57-2"/>
+        <path d="M9 6.8a6 6 0 0 1 9 5.2v2"/>
+      </svg>
+
+      <!-- ШАПКА КАРТКИ -->
+      <header class="border-b-2 border-dashed border-amber-900/30 pb-6 mb-6">
+        <div class="flex flex-wrap items-center justify-between gap-3 mb-4">
+          <div class="flex flex-wrap items-center gap-2.5">
+            <span class="bg-slate-800 text-amber-50 font-display font-extrabold text-xs sm:text-sm px-3.5 py-1.5 rounded-lg tracking-wider uppercase shadow-sm">
+              ГРУПА 1
+            </span>
+            <span class="bg-amber-100 text-amber-950 border border-amber-400/60 font-mono font-bold text-xs sm:text-sm px-3.5 py-1.5 rounded-lg tracking-wide uppercase">
+              ДЕТЕКТИВНА КАРТКА • МІСІЯ 01
+            </span>
+          </div>
+
+          <div class="detective-stamp text-stampRed text-xs sm:text-sm font-bold">
+            ДОПУСК: ВІДКРИТО
+          </div>
+        </div>
+
+        <h1 class="font-display font-black text-3xl sm:text-4xl lg:text-5xl text-slate-900 tracking-tight uppercase mb-5 flex items-center gap-3">
+          <span class="inline-flex items-center justify-center w-11 h-11 sm:w-12 sm:h-12 rounded-xl bg-amber-600 text-white shadow-md shrink-0">
+            <svg class="w-6 h-6 sm:w-7 sm:h-7" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M9 12.75 11.25 15 15 9.75m-3-7.036A11.959 11.959 0 0 1 3.598 6 11.99 11.99 0 0 0 3 9.749c0 5.592 3.824 10.29 9 11.623 5.176-1.332 9-6.03 9-11.622 0-1.31-.21-2.571-.598-3.751h-.152c-3.196 0-6.1-1.248-8.25-3.285Z" />
+            </svg>
+          </span>
+          <span>АГЕНТИ ПОВАГИ</span>
+        </h1>
+
+        <!-- Блок ВАША МІСІЯ та ДОСЬЄ -->
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-4">
+          <!-- Ваша місія -->
+          <div class="lg:col-span-6 bg-amber-50/90 border-l-4 border-stampRed rounded-xl p-4 shadow-sm flex flex-col justify-center">
+            <div class="flex items-center gap-2 text-stampRed font-display font-extrabold text-xs uppercase tracking-wider mb-1.5">
+              <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
+                <circle cx="12" cy="12" r="10"/><circle cx="12" cy="12" r="6"/><circle cx="12" cy="12" r="2"/>
+              </svg>
+              <span>ВАША МІСІЯ</span>
+            </div>
+            <p class="text-slate-800 font-medium text-sm sm:text-base leading-relaxed">
+              З'ясувати, що руйнує рівність між людьми та як мирно владнати суперечку.
+            </p>
+          </div>
+
+          <!-- Досьє -->
+          <div class="lg:col-span-6 bg-paperDark/70 border border-amber-900/20 rounded-xl p-4 shadow-sm space-y-3">
+            <div class="flex items-center justify-between border-b border-amber-900/15 pb-2">
+              <span class="font-display font-extrabold text-xs uppercase tracking-wider text-slate-700 flex items-center gap-1.5">
+                <svg class="w-4 h-4 text-amber-700" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M3.75 9.776c.112-.017.227-.026.344-.026h15.812c.117 0 .232.009.344.026m-16.5 0a2.25 2.25 0 0 0-1.883 2.542l.857 6a2.25 2.25 0 0 0 2.227 1.932H19.05a2.25 2.25 0 0 0 2.227-1.932l.857-6a2.25 2.25 0 0 0-1.883-2.542m-16.5 0V6A2.25 2.25 0 0 1 6 3.75h3.879a1.5 1.5 0 0 1 1.06.44l2.122 2.12a1.5 1.5 0 0 0 1.06.44H18A2.25 2.25 0 0 1 20.25 9v.776" />
+                </svg>
+                ДОСЬЄ
+              </span>
+              <span class="text-xs font-semibold text-amber-900 bg-amber-200/70 px-2.5 py-0.5 rounded-md">
+                Підручник: с. 72–75, п. 11.1 та 11.2
+              </span>
+            </div>
+
+            <div class="grid grid-cols-1 sm:grid-cols-12 gap-2.5 items-center">
+              <label for="missionDate" class="sm:col-span-4 text-xs font-bold uppercase tracking-wide text-slate-700">
+                Дата:
+              </label>
+              <input 
+                type="date" 
+                id="missionDate" 
+                data-field="missionDate"
+                class="sm:col-span-8 w-full bg-white/90 border border-amber-900/25 rounded-lg px-3 py-1.5 text-sm font-medium text-slate-900 focus:border-amber-600"
+              />
+            </div>
+
+            <div class="grid grid-cols-1 sm:grid-cols-12 gap-2.5 items-start">
+              <label for="agentNames" class="sm:col-span-4 text-xs font-bold uppercase tracking-wide text-slate-700 pt-1.5">
+                Імена агентів:
+              </label>
+              <textarea 
+                id="agentNames" 
+                data-field="agentNames"
+                rows="2"
+                placeholder="Впишіть прізвища та імена учасників групи..."
+                class="sm:col-span-8 w-full bg-white/90 border border-amber-900/25 rounded-lg px-3 py-1.5 text-sm font-medium text-slate-900 placeholder:text-slate-400 focus:border-amber-600 resize-y"
+              ></textarea>
+            </div>
+          </div>
+        </div>
+      </header>
+
+      <!-- ЗАВДАННЯ 1 -->
+      <section class="mb-8">
+        <div class="flex items-start sm:items-center gap-3 mb-2">
+          <span class="w-8 h-8 rounded-lg bg-slate-800 text-amber-100 font-display font-extrabold text-sm flex items-center justify-center shrink-0 shadow-sm">
+            1
+          </span>
+          <h2 class="font-display font-extrabold text-lg sm:text-xl text-slate-900 uppercase tracking-tight">
+            РОЗШИФРУЙТЕ ТЕРМІНИ
+          </h2>
+        </div>
+        <p class="text-sm text-slate-700 mb-4 pl-0 sm:pl-11">
+          Запишіть по одному простому реченню до кожного поняття. Для «мови ворожнечі» наведіть один приклад із соцмереж або гри.
+        </p>
+
+        <div class="space-y-4">
+          <!-- Термін 1: Дискримінація -->
+          <div class="bg-white/80 border border-amber-900/20 rounded-xl p-4 sm:p-5 shadow-sm hover:border-amber-700/40 transition-colors">
+            <label for="termDiscrimination" class="block font-display font-bold text-base text-slate-900 mb-2 flex items-center gap-2">
+              <span class="w-2 h-2 rounded-full bg-stampRed"></span>
+              <span>Дискримінація — це...</span>
+            </label>
+            <textarea 
+              id="termDiscrimination" 
+              data-field="termDiscrimination"
+              rows="2"
+              placeholder="Напишіть визначення одним простим реченням..."
+              class="w-full bg-paper/60 border border-slate-300 rounded-xl p-3 text-sm sm:text-base text-slate-900 placeholder:text-slate-400 focus:bg-white focus:border-amber-600"
+            ></textarea>
+          </div>
+
+          <!-- Термін 2: Мова ворожнечі + приклад -->
+          <div class="bg-white/80 border border-amber-900/20 rounded-xl p-4 sm:p-5 shadow-sm hover:border-amber-700/40 transition-colors space-y-3">
+            <div>
+              <label for="termHateSpeech" class="block font-display font-bold text-base text-slate-900 mb-2 flex items-center gap-2">
+                <span class="w-2 h-2 rounded-full bg-stampAmber"></span>
+                <span>«Мова ворожнечі» — це...</span>
+              </label>
+              <textarea 
+                id="termHateSpeech" 
+                data-field="termHateSpeech"
+                rows="2"
+                placeholder="Напишіть визначення одним простим реченням..."
+                class="w-full bg-paper/60 border border-slate-300 rounded-xl p-3 text-sm sm:text-base text-slate-900 placeholder:text-slate-400 focus:bg-white focus:border-amber-600"
+              ></textarea>
+            </div>
+
+            <div class="bg-amber-50/90 border border-dashed border-amber-400 rounded-xl p-3.5">
+              <label for="hateSpeechExample" class="block text-xs sm:text-sm font-bold text-amber-950 mb-1.5 flex items-center gap-1.5">
+                <svg class="w-4 h-4 text-amber-700 shrink-0" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M7.5 8.25h9m-9 3H12m-9.75 1.51c0 1.6 1.123 2.994 2.707 3.227 1.129.166 2.27.293 3.423.379.35.026.67.21.865.501L12 21l2.755-4.133a1.14 1.14 0 0 1 .865-.501 48.172 48.172 0 0 0 3.423-.379c1.584-.233 2.707-1.626 2.707-3.228V6.741c0-1.602-1.123-2.995-2.707-3.228A48.394 48.394 0 0 0 12 3c-2.392 0-4.744.175-7.043.513C3.373 3.746 2.25 5.14 2.25 6.741v6.018Z" />
+                </svg>
+                <span>Приклад у соцмережах або грі:</span>
+              </label>
+              <textarea 
+                id="hateSpeechExample" 
+                data-field="hateSpeechExample"
+                rows="2"
+                placeholder="Наведіть один конкретний приклад (без образливих слів, опишіть ситуацію)..."
+                class="w-full bg-white border border-amber-300/80 rounded-lg p-2.5 text-sm text-slate-900 placeholder:text-slate-400 focus:border-amber-600"
+              ></textarea>
+            </div>
+          </div>
+
+          <!-- Термін 3: Толерантність -->
+          <div class="bg-white/80 border border-amber-900/20 rounded-xl p-4 sm:p-5 shadow-sm hover:border-amber-700/40 transition-colors">
+            <label for="termTolerance" class="block font-display font-bold text-base text-slate-900 mb-2 flex items-center gap-2">
+              <span class="w-2 h-2 rounded-full bg-emerald-600"></span>
+              <span>Толерантність — це...</span>
+            </label>
+            <textarea 
+              id="termTolerance" 
+              data-field="termTolerance"
+              rows="2"
+              placeholder="Напишіть визначення одним простим реченням..."
+              class="w-full bg-paper/60 border border-slate-300 rounded-xl p-3 text-sm sm:text-base text-slate-900 placeholder:text-slate-400 focus:bg-white focus:border-amber-600"
+            ></textarea>
+          </div>
+        </div>
+      </section>
+
+      <!-- ЗАВДАННЯ 2 -->
+      <section class="mb-8">
+        <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
+          <div class="flex items-center gap-3">
+            <span class="w-8 h-8 rounded-lg bg-slate-800 text-amber-100 font-display font-extrabold text-sm flex items-center justify-center shrink-0 shadow-sm">
+              2
+            </span>
+            <h2 class="font-display font-extrabold text-lg sm:text-xl text-slate-900 uppercase tracking-tight">
+              ЗНАЙДІТЬ ДОКАЗ У ТЕКСТІ
+            </h2>
+          </div>
+          <span class="font-mono font-bold text-xs bg-slate-800 text-amber-300 px-3 py-1 rounded-full">
+            ПІДРУЧНИК • С. 74
+          </span>
+        </div>
+
+        <div class="bg-paperDark/65 border-2 border-dashed border-amber-900/30 rounded-2xl p-4 sm:p-5 relative">
+          <label for="evidenceConflict" class="block text-sm sm:text-base font-semibold text-slate-800 mb-3 flex items-start gap-2.5">
+            <svg class="w-5 h-5 text-stampRed shrink-0 mt-0.5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="m21 21-5.197-5.197m0 0A7.5 7.5 0 1 0 5.196 5.196a7.5 7.5 0 0 0 10.607 10.607Z" />
+            </svg>
+            <span>Доведіть, що конфлікт не завжди «поганий». Коли суперечка буває корисною?</span>
+          </label>
+          <textarea 
+            id="evidenceConflict" 
+            data-field="evidenceConflict"
+            rows="3"
+            placeholder="Запишіть знайдений доказ із тексту підручника на с. 74..."
+            class="w-full bg-white/95 border border-amber-900/25 rounded-xl p-3.5 text-sm sm:text-base text-slate-900 placeholder:text-slate-400 focus:border-amber-600 shadow-inner"
+          ></textarea>
+        </div>
+      </section>
+
+      <!-- ЗАВДАННЯ 3 -->
+      <section class="mb-8">
+        <div class="flex items-center gap-3 mb-3">
+          <span class="w-8 h-8 rounded-lg bg-slate-800 text-amber-100 font-display font-extrabold text-sm flex items-center justify-center shrink-0 shadow-sm">
+            3
+          </span>
+          <h2 class="font-display font-extrabold text-lg sm:text-xl text-slate-900 uppercase tracking-tight">
+            РОЗВ'ЯЖІТЬ ДЕТЕКТИВНУ СПРАВУ
+          </h2>
+        </div>
+
+        <!-- Блок СИТУАЦІЯ -->
+        <div class="bg-slate-800 text-amber-50 rounded-2xl p-4 sm:p-5 mb-4 shadow-md border border-slate-700">
+          <div class="flex items-center gap-2 text-amber-400 font-mono font-bold text-xs uppercase tracking-widest mb-1.5">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.3" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M12 9v3.75m-9.303 3.376c-.866 1.5.217 3.374 1.948 3.374h14.71c1.73 0 2.813-1.874 1.948-3.374L13.949 3.378c-.866-1.5-3.032-1.5-3.898 0L2.697 16.126ZM12 15.75h.007v.008H12v-.008Z" />
+            </svg>
+            <span>СИТУАЦІЯ</span>
+          </div>
+          <p class="text-sm sm:text-base font-medium leading-relaxed text-white">
+            Двоє друзів на вечірці сперечаються, який фільм дивитися: <span class="text-amber-300 font-bold underline decoration-amber-400/50 underline-offset-4">комедію</span> чи <span class="text-sky-300 font-bold underline decoration-sky-400/50 underline-offset-4">фантастику</span>.
+          </p>
+        </div>
+
+        <!-- Дві картки: Компроміс та Консенсус -->
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+          <!-- Компроміс -->
+          <div class="bg-white/90 border-2 border-amber-600/30 rounded-2xl p-4 sm:p-5 shadow-sm flex flex-col">
+            <div class="mb-3">
+              <span class="inline-block bg-amber-100 text-amber-900 font-display font-extrabold text-sm px-3 py-1 rounded-lg uppercase tracking-wide mb-1.5">
+                КОМПРОМІС
+              </span>
+              <label for="caseCompromise" class="block text-sm font-medium text-slate-700">
+                Взаємні поступки. <span class="font-bold text-slate-900">Яке рішення запропонуєте?</span>
+              </label>
+            </div>
+            <textarea 
+              id="caseCompromise" 
+              data-field="caseCompromise"
+              rows="4"
+              placeholder="Опишіть варіант компромісу, де кожен трохи поступається..."
+              class="w-full flex-1 bg-paper/60 border border-slate-300 rounded-xl p-3 text-sm sm:text-base text-slate-900 placeholder:text-slate-400 focus:bg-white focus:border-amber-600"
+            ></textarea>
+          </div>
+
+          <!-- Консенсус -->
+          <div class="bg-white/90 border-2 border-emerald-600/30 rounded-2xl p-4 sm:p-5 shadow-sm flex flex-col">
+            <div class="mb-3">
+              <span class="inline-block bg-emerald-100 text-emerald-900 font-display font-extrabold text-sm px-3 py-1 rounded-lg uppercase tracking-wide mb-1.5">
+                КОНСЕНСУС
+              </span>
+              <label for="caseConsensus" class="block text-sm font-medium text-slate-700">
+                Спільна ідея, яка сподобається обом. <span class="font-bold text-slate-900">Яке рішення знайдете?</span>
+              </label>
+            </div>
+            <textarea 
+              id="caseConsensus" 
+              data-field="caseConsensus"
+              rows="4"
+              placeholder="Запропонуйте творчу ідею, яка повністю влаштує обох друзів..."
+              class="w-full flex-1 bg-paper/60 border border-slate-300 rounded-xl p-3 text-sm sm:text-base text-slate-900 placeholder:text-slate-400 focus:bg-white focus:border-emerald-600"
+            ></textarea>
+          </div>
+        </div>
+      </section>
+
+      <!-- ФУТЕР КАРТКИ -->
+      <footer class="border-t-2 border-dashed border-amber-900/30 pt-5 mt-6">
+        <div class="bg-amber-100/70 border border-amber-300/80 rounded-xl p-3.5 text-center mb-4">
+          <p class="text-sm sm:text-base font-semibold text-amber-950">
+            «Працюйте як команда: слухайте одне одного, шукайте докази й поважайте різні думки.»
+          </p>
+        </div>
+
+        <div class="flex flex-col sm:flex-row items-center justify-between gap-2 text-xs font-mono font-bold text-slate-500 uppercase tracking-wider">
+          <span>ДЕТЕКТИВНЕ БЮРО ПОВАГИ</span>
+          <span>КАРТКА ДЛЯ КОМАНДНОЇ РОБОТИ</span>
+        </div>
+      </footer>
+    </main>
+
+    <!-- ПАНЕЛЬ ДІЙ (Кнопки завантаження та очищення) -->
+    <div id="actionToolbar" class="no-print mt-6 bg-slate-800/95 backdrop-blur-md border border-slate-700 rounded-2xl p-4 sm:p-5 shadow-2xl flex flex-col sm:flex-row items-center justify-between gap-4">
+      <div class="text-center sm:text-left">
+        <p class="text-white font-display font-bold text-sm sm:text-base">
+          Готові здати справу вчителю?
+        </p>
+        <p class="text-slate-300 text-xs sm:text-sm">
+          Натисніть кнопку праворуч, щоб зберегти заповнену картку одним файлом.
+        </p>
+      </div>
+
+      <div class="flex flex-wrap items-center justify-center gap-3 w-full sm:w-auto">
+        <!-- Кнопка очищення форми -->
+        <button 
+          type="button" 
+          id="clearFormBtn"
+          class="px-4 py-3 rounded-xl border border-slate-600 text-slate-200 hover:bg-slate-700 hover:text-white font-semibold text-sm transition-all flex items-center gap-2 cursor-pointer"
+        >
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M16.023 9.348h4.992v-.001M2.985 19.644v-4.992m0 0h4.992m-4.993 0 3.181 3.183a8.25 8.25 0 0 0 13.803-3.7M4.031 9.865a8.25 8.25 0 0 1 13.803-3.7l3.181 3.182m0-4.991v4.99" />
+          </svg>
+          <span>Очистити</span>
+        </button>
+
+        <!-- Головна кнопка: Завантажити файл -->
+        <button 
+          type="button" 
+          id="downloadFileBtn"
+          class="flex-1 sm:flex-initial px-6 py-3 rounded-xl bg-gradient-to-r from-amber-500 to-orange-600 hover:from-amber-400 hover:to-orange-500 text-slate-950 font-display font-extrabold text-sm sm:text-base shadow-lg shadow-orange-950/40 transition-all transform active:scale-95 flex items-center justify-center gap-2.5 cursor-pointer"
+        >
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M3 16.5v2.25A2.25 2.25 0 0 0 5.25 21h13.5A2.25 2.25 0 0 0 21 18.75V16.5M16.5 12 12 16.5m0 0L7.5 12m4.5 4.5V3" />
+          </svg>
+          <span>Завантажити файл</span>
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Кастомне модальне вікно підтвердження очищення (без alert/confirm) -->
+  <div id="confirmModal" class="no-print fixed inset-0 z-50 hidden items-center justify-center bg-slate-950/75 backdrop-blur-sm p-4">
+    <div class="bg-paper border-2 border-amber-900/30 rounded-2xl max-w-md w-full p-6 shadow-2xl">
+      <div class="flex items-center gap-3 text-stampRed mb-3">
+        <div class="w-10 h-10 rounded-full bg-red-100 flex items-center justify-center shrink-0">
+          <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M12 9v3.75m9-.75a9 9 0 1 1-18 0 9 9 0 0 1 18 0Zm-9 3.75h.008v.008H12v-.008Z" />
+          </svg>
+        </div>
+        <h3 class="font-display font-extrabold text-lg text-slate-900">Очистити всі поля?</h3>
+      </div>
+      <p class="text-sm text-slate-700 mb-6">
+        Усі введені відповіді в цій детективній картці будуть видалені. Цю дію неможливо скасувати.
+      </p>
+      <div class="flex justify-end gap-3">
+        <button 
+          type="button" 
+          id="cancelClearBtn"
+          class="px-4 py-2 rounded-xl border border-slate-300 text-slate-700 hover:bg-slate-100 font-semibold text-sm cursor-pointer"
+        >
+          Скасувати
+        </button>
+        <button 
+          type="button" 
+          id="confirmClearBtn"
+          class="px-4 py-2 rounded-xl bg-stampRed hover:bg-red-800 text-white font-bold text-sm shadow-sm cursor-pointer"
+        >
+          Так, очистити
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Спливаюче повідомлення (Toast) -->
+  <div id="toastNotification" class="no-print fixed bottom-5 right-5 z-50 transform translate-y-20 opacity-0 transition-all duration-300 pointer-events-none">
+    <div class="bg-emerald-900 text-white border border-emerald-500/40 px-4 py-3 rounded-xl shadow-2xl flex items-center gap-3 text-sm font-medium">
+      <svg class="w-5 h-5 text-emerald-400 shrink-0" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
+        <path stroke-linecap="round" stroke-linejoin="round" d="M9 12.75 11.25 15 15 9.75M21 12a9 9 0 1 1-18 0 9 9 0 0 1 18 0Z" />
+      </svg>
+      <span id="toastMessage">Файл успішно завантажено!</span>
+    </div>
+  </div>
+
+  <script>
+    (function () {
+      const STORAGE_KEY = 'agenty_povahy_misiya_01_data';
+      const fields = document.querySelectorAll('[data-field]');
+      const saveStatusText = document.getElementById('saveStatusText');
+      const downloadBtn = document.getElementById('downloadFileBtn');
+      const clearBtn = document.getElementById('clearFormBtn');
+      const confirmModal = document.getElementById('confirmModal');
+      const cancelClearBtn = document.getElementById('cancelClearBtn');
+      const confirmClearBtn = document.getElementById('confirmClearBtn');
+      const toast = document.getElementById('toastNotification');
+      const toastMessage = document.getElementById('toastMessage');
+
+      // Перевірка, чи це вже експортований файл для перегляду вчителем
+      const isExportedSnapshot = document.documentElement.hasAttribute('data-exported-snapshot');
+
+      // Встановлення поточної дати за замовчуванням, якщо поле порожнє
+      function setDefaultDateIfEmpty() {
+        const dateInput = document.getElementById('missionDate');
+        if (dateInput && !dateInput.value) {
+          const today = new Date().toISOString().split('T')[0];
+          dateInput.value = today;
+        }
+      }
+
+      // Завантаження збережених даних з localStorage
+      function loadSavedData() {
+        if (isExportedSnapshot) return;
+        try {
+          const raw = localStorage.getItem(STORAGE_KEY);
+          if (raw) {
+            const data = JSON.parse(raw);
+            fields.forEach(field => {
+              const key = field.getAttribute('data-field');
+              if (data[key] !== undefined && data[key] !== '') {
+                field.value = data[key];
+              }
+            });
+          }
+        } catch (e) {
+          console.warn('Не вдалося завантажити збережені дані:', e);
+        }
+        setDefaultDateIfEmpty();
+      }
+
+      // Збереження даних у localStorage при вводі тексту
+      function saveData() {
+        if (isExportedSnapshot) return;
+        try {
+          const data = {};
+          fields.forEach(field => {
+            const key = field.getAttribute('data-field');
+            data[key] = field.value;
+          });
+          localStorage.setItem(STORAGE_KEY, JSON.stringify(data));
+          
+          if (saveStatusText) {
+            saveStatusText.textContent = 'Збережено щойно';
+            setTimeout(() => {
+              saveStatusText.textContent = 'Автозбереження увімкнено';
+            }, 1500);
+          }
+        } catch (e) {
+          console.warn('Помилка автозбереження:', e);
+        }
+      }
+
+      // Показ спливаючого повідомлення
+      function showToast(message) {
+        toastMessage.textContent = message;
+        toast.classList.remove('translate-y-20', 'opacity-0');
+        setTimeout(() => {
+          toast.classList.add('translate-y-20', 'opacity-0');
+        }, 3500);
+      }
+
+      // Формування безпечного імені файлу на основі введених даних
+      function buildFileName() {
+        const agentsRaw = (document.getElementById('agentNames')?.value || '').trim();
+        const dateRaw = (document.getElementById('missionDate')?.value || '').trim();
+        
+        let suffix = '';
+        if (agentsRaw) {
+          // Беремо перші 35 символів і замінюємо пробіли та спецсимволи на підкреслення
+          suffix = agentsRaw
+            .slice(0, 35)
+            .replace(/[^\p{L}\p{N}_-]+/gu, '_')
+            .replace(/^_+|_+$/g, '');
+        } else if (dateRaw) {
+          suffix = dateRaw;
+        }
+
+        return suffix 
+          ? `Агенти_поваги_Місія_01_${suffix}.html` 
+          : 'Агенти_поваги_Місія_01.html';
+      }
+
+      // Генерація та завантаження автономного HTML-файлу зі вписаними відповідями
+      function downloadFilledWorksheet() {
+        // 1. Синхронізуємо поточні значення DOM-елементів з їхніми HTML-атрибутами/вмістом
+        fields.forEach(field => {
+          if (field.tagName.toLowerCase() === 'textarea') {
+            field.textContent = field.value;
+          } else if (field.tagName.toLowerCase() === 'input') {
+            field.setAttribute('value', field.value);
+          }
+        });
+
+        // 2. Клонуємо документ для чистого експорту вчителю
+        const clonedDoc = document.documentElement.cloneNode(true);
+        clonedDoc.setAttribute('data-exported-snapshot', 'true');
+
+        // Оновлюємо бейдж статусу у збереженому файлі
+        const clonedStatusText = clonedDoc.querySelector('#saveStatusText');
+        if (clonedStatusText) {
+          clonedStatusText.textContent = 'Заповнена картка для перевірки вчителем';
+        }
+
+        // Гарантуємо, що в клоні всі значення точно записані
+        const originalFields = document.querySelectorAll('[data-field]');
+        const clonedFields = clonedDoc.querySelectorAll('[data-field]');
+        originalFields.forEach((orig, idx) => {
+          const clone = clonedFields[idx];
+          if (!clone) return;
+          if (clone.tagName.toLowerCase() === 'textarea') {
+            clone.textContent = orig.value;
+          } else {
+            clone.setAttribute('value', orig.value);
+          }
+        });
+
+        // 3. Збираємо повний HTML-код та створюємо Blob для завантаження
+        const htmlContent = '<!DOCTYPE html>\n' + clonedDoc.outerHTML;
+        const blob = new Blob([htmlContent], { type: 'text/html;charset=utf-8' });
+        const url = URL.createObjectURL(blob);
+
+        const link = document.createElement('a');
+        link.href = url;
+        link.download = buildFileName();
+        document.body.appendChild(link);
+        link.click();
+        document.body.removeChild(link);
+
+        setTimeout(() => URL.revokeObjectURL(url), 1000);
+        showToast('Файл картки збережено! Тепер його можна надіслати вчителю.');
+      }
+
+      // Підписка на події вводу
+      fields.forEach(field => {
+        field.addEventListener('input', saveData);
+        field.addEventListener('change', saveData);
+      });
+
+      // Кнопка "Завантажити файл"
+      downloadBtn.addEventListener('click', downloadFilledWorksheet);
+
+      // Модальне вікно очищення
+      clearBtn.addEventListener('click', () => {
+        confirmModal.classList.remove('hidden');
+        confirmModal.classList.add('flex');
+      });
+
+      cancelClearBtn.addEventListener('click', () => {
+        confirmModal.classList.add('hidden');
+        confirmModal.classList.remove('flex');
+      });
+
+      confirmClearBtn.addEventListener('click', () => {
+        fields.forEach(field => {
+          field.value = '';
+          if (field.tagName.toLowerCase() === 'textarea') {
+            field.textContent = '';
+          } else {
+            field.removeAttribute('value');
+          }
+        });
+        localStorage.removeItem(STORAGE_KEY);
+        document.documentElement.removeAttribute('data-exported-snapshot');
+        setDefaultDateIfEmpty();
+        confirmModal.classList.add('hidden');
+        confirmModal.classList.remove('flex');
+        showToast('Усі поля картки очищено.');
+      });
+
+      // Закриття модалки по кліку на фон
+      confirmModal.addEventListener('click', (e) => {
+        if (e.target === confirmModal) {
+          confirmModal.classList.add('hidden');
+          confirmModal.classList.remove('flex');
+        }
+      });
+
+      // Ініціалізація при завантаженні сторінки
+      loadSavedData();
+    })();
+  </script>
+</body>
+</html>
